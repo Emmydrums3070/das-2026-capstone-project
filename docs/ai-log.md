@@ -5,10 +5,11 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 
 ## Build 2
 
-### Prompt 1: Build 2 prompt (docs/build-2.md)
-- **What I asked:**
-- **What came back:**
-- **What was wrong (or "nothing"):**
+### Prompt 1: Understand Build 2, write S04 criteria, and add unpublishEvent (docs/build-2.md)
+- **What I asked:** Read `docs/build-2.md`, `docs/milestones.md`, and `docs/user-stories.md` and explain Build 2 without changing code; explain Given / When / Then; write my three S04 acceptance criteria in `docs/build-2.md` with the agent's help; then add `unpublishEvent` in `src/domain/inventory.js` and tests in `test/inventory.test.js`.
+- **What came back:** The Build 2 "Done when" list and existing code vs. remaining gaps, the three S04 criteria, the agent's proposal to use `INVALID_STATE` when unpublishing an event that is not published, and the `npm test` result (`198` pass, `0` fail across `45` suites).
+- **What was wrong / what I changed:** Before adding `unpublishEvent`, the agent paused and asked me to approve the error code for an unpublished event; I approved `INVALID_STATE` (with `'Only a published event can be unpublished'`) because `publishEvent` and `cancelBooking` already use `INVALID_STATE` for the wrong state.
+- **What I learned:** An acceptance criterion is a short Given / When / Then rule that states the starting setup, the action taken, and the exact expected result (or error code). Because each criterion describes one specific behavior clearly, each one can be turned directly into an automated test that fails if that rule ever breaks.
 
 ### Prompt 2:
 - **What I asked:**
