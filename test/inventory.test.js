@@ -5,6 +5,8 @@ import {
   createEvent,
   addTier,
   publishEvent,
+  unpublishEvent,
+  listEventSummaries,
   bookTickets,
   cancelBooking,
   joinWaitlist,
@@ -49,6 +51,38 @@ describe('inventory', () => {
       const empty = createEvent(store, { title: 'Empty', city: 'Abuja', startsAt: '2026-12-06' });
       throwsCode(() => publishEvent(store, empty.id), 'INVALID_STATE');
       assert.equal(publishEvent(store, event.id).status, 'published');
+    });
+  });
+
+  describe('S04 publish and unpublish', () => {
+    it('publishes a draft event with at least one tier and shows it in the public list', () => {
+      const published = publishEvent(store, event.id);
+      assert.equal(published.status, 'published');
+      assert.equal(
+        listEventSummaries(store).some((summary) => summary.id === event.id),
+        true,
+      );
+    });
+
+    it('rejects publishing an event with no tiers with INVALID_STATE and keeps it a draft', () => {
+      const empty = createEvent(store, { title: 'Empty', city: 'Abuja', startsAt: '2026-12-06' });
+      throwsCode(() => publishEvent(store, empty.id), 'INVALID_STATE');
+      assert.equal(empty.status, 'draft');
+    });
+
+    it('unpublishes a published event back to draft and removes it from the public list', () => {
+      publishEvent(store, event.id);
+      const unpublished = unpublishEvent(store, event.id);
+      assert.equal(unpublished.status, 'draft');
+      assert.equal(
+        listEventSummaries(store).some((summary) => summary.id === event.id),
+        false,
+      );
+    });
+
+    it('rejects unpublishing a draft event with INVALID_STATE', () => {
+      throwsCode(() => unpublishEvent(store, event.id), 'INVALID_STATE');
+      assert.equal(event.status, 'draft');
     });
   });
 
